@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PrepWise — Exam Prep Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,600;0,700;1,300&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#f7f5f0; --surface:#fff; --surface2:#f0ede6; --border:#e2ddd5;
+  --text:#1a1814; --muted:#8a8478; --accent:#c84b2f; --accent2:#2d6a4f;
+  --accent3:#1d4e89; --accent4:#7b2d8b; --gold:#b8860b;
+  --radius:12px; --shadow:0 2px 12px rgba(0,0,0,0.08);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Instrument Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+.screen{display:none;}
+.screen.active{display:block;}
+#login-screen.active{display:flex;}
+#main-screen.active{display:flex;}
+#admin-screen.active{display:flex;}
+
+/* LOGIN */
+#login-screen{min-height:100vh;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#1a1814,#2d2820 50%,#1a1814);padding:24px;position:relative;overflow:hidden;}
+#login-screen::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 50% at 70% 40%,rgba(200,75,47,.12),transparent 70%),
+             radial-gradient(ellipse 40% 60% at 20% 80%,rgba(45,106,79,.08),transparent 70%);}
+.login-wrap{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;
+  max-width:860px;width:100%;border-radius:20px;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.5);}
+.login-left{background:linear-gradient(160deg,#c84b2f,#8b2515);padding:56px 48px;
+  display:flex;flex-direction:column;justify-content:space-between;}
+.login-brand{font-family:'Fraunces',serif;font-size:38px;color:#fff;letter-spacing:-1px;line-height:1;}
+.login-brand em{font-style:italic;color:rgba(255,255,255,.55);font-size:17px;display:block;font-weight:300;margin-top:6px;}
+.login-courses{display:flex;flex-direction:column;gap:10px;padding-top:48px;}
+.course-pill{display:inline-block;padding:7px 16px;background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.2);border-radius:99px;color:#fff;font-size:13px;width:fit-content;}
+.login-right{background:#fff;padding:56px 48px;display:flex;flex-direction:column;justify-content:center;}
+.login-title{font-family:'Fraunces',serif;font-size:26px;margin-bottom:6px;}
+.login-sub{color:var(--muted);font-size:14px;margin-bottom:36px;}
+.field-wrap{margin-bottom:18px;}
+.field-label{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;display:block;}
+.field-input{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:11px 14px;
+  font-family:'Instrument Sans',sans-serif;font-size:15px;outline:none;color:var(--text);
+  background:#fff;transition:border-color .2s;}
+.field-input:focus{border-color:var(--accent);}
+.radio-group{display:flex;gap:10px;}
+.radio-btn{flex:1;padding:10px;border:1.5px solid var(--border);border-radius:8px;cursor:pointer;
+  text-align:center;font-size:13px;font-weight:500;transition:all .15s;background:#fff;color:var(--text);}
+.radio-btn.active{border-color:var(--accent);background:#fff5f3;color:var(--accent);}
+.btn-login{width:100%;background:var(--accent);color:#fff;border:none;border-radius:8px;
+  padding:13px;font-family:'Instrument Sans',sans-serif;font-size:15px;font-weight:600;
+  cursor:pointer;transition:all .2s;margin-top:8px;}
+.btn-login:hover{background:#b03d23;transform:translateY(-1px);}
+.login-hint{margin-top:16px;font-size:12px;color:var(--muted);text-align:center;line-height:1.6;}
+.login-hint code{background:var(--surface2);padding:1px 6px;border-radius:4px;font-family:'JetBrains Mono',monospace;}
+
+/* MAIN LAYOUT */
+#main-screen,#admin-screen{min-height:100vh;}
+.sidebar{width:260px;min-height:100vh;background:var(--surface);border-right:1px solid var(--border);
+  padding:28px 20px;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;}
+.brand{font-family:'Fraunces',serif;font-size:22px;color:var(--accent);margin-bottom:2px;}
+.brand-sub{font-size:12px;color:var(--muted);margin-bottom:28px;}
+.nav-section{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted);margin:20px 0 8px;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:8px;
+  cursor:pointer;transition:all .15s;font-size:14px;margin-bottom:2px;color:var(--text);}
+.nav-item:hover{background:var(--surface2);}
+.nav-item.active-nav{background:#fff5f3;color:var(--accent);font-weight:600;}
+.nav-item.locked-nav{opacity:.4;cursor:not-allowed;}
+.nav-icon{font-size:15px;width:18px;text-align:center;}
+.nav-badge{margin-left:auto;font-size:10px;font-family:'JetBrains Mono',monospace;
+  padding:2px 6px;border-radius:99px;background:var(--surface2);color:var(--muted);}
+.nav-badge.done{background:#e8f5e9;color:var(--accent2);}
+.sidebar-footer{margin-top:auto;padding-top:20px;border-top:1px solid var(--border);}
+.user-chip{display:flex;align-items:center;gap:10px;padding:10px;border-radius:8px;
+  background:var(--surface2);margin-bottom:10px;}
+.user-avatar{width:32px;height:32px;border-radius:50%;background:var(--accent);
+  color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;}
+.user-name{font-size:13px;font-weight:600;}
+.user-role{font-size:11px;color:var(--muted);}
+.logout-link{font-size:13px;color:var(--muted);cursor:pointer;padding:6px 10px;
+  border-radius:6px;transition:all .15s;text-align:center;}
+.logout-link:hover{color:var(--text);background:var(--surface2);}
+
+/* MAIN CONTENT */
+.main-content{flex:1;padding:36px 44px;overflow-y:auto;max-height:100vh;}
+.page{display:none;}
+.page.active{display:block;animation:fadeIn .25s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.page-header{margin-bottom:32px;}
+.page-title{font-family:'Fraunces',serif;font-size:32px;letter-spacing:-.5px;margin-bottom:4px;}
+.page-sub{color:var(--muted);font-size:14px;}
+
+/* COURSE CARDS */
+.course-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px;margin-bottom:36px;}
+.course-card{background:var(--surface);border:1.5px solid var(--border);border-radius:16px;
+  padding:28px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;}
+.course-card::after{content:'';position:absolute;top:0;left:0;right:0;height:4px;transition:opacity .2s;opacity:.7;}
+.course-card[data-color="sat"]::after{background:linear-gradient(90deg,#c84b2f,#e06d55);}
+.course-card[data-color="toefl"]::after{background:linear-gradient(90deg,#1d4e89,#4a80c4);}
+.course-card[data-color="gre"]::after{background:linear-gradient(90deg,#2d6a4f,#52b788);}
+.course-card[data-color="gmat"]::after{background:linear-gradient(90deg,#7b2d8b,#b45fbe);}
+.course-card:hover{transform:translateY(-3px);box-shadow:0 8px 32px rgba(0,0,0,.1);border-color:transparent;}
+.course-icon{font-size:32px;margin-bottom:14px;}
+.course-title{font-family:'Fraunces',serif;font-size:22px;margin-bottom:6px;}
+.course-desc{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:18px;}
+.course-meta{display:flex;gap:12px;font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+.meta-dot{color:var(--border);}
+
+/* STATS ROW */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:32px;}
+.stat-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:20px;}
+.stat-label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px;}
+.stat-value{font-family:'Fraunces',serif;font-size:36px;color:var(--accent);line-height:1;}
+.stat-detail{font-size:12px;color:var(--muted);margin-top:4px;}
+
+/* COURSE DETAIL / MODULE LIST */
+.back-btn{display:inline-flex;align-items:center;gap:6px;color:var(--muted);cursor:pointer;
+  font-size:14px;margin-bottom:24px;transition:color .15s;padding:6px 0;}
+.back-btn:hover{color:var(--text);}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.section-title{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);}
+.btn-small{padding:7px 14px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;
+  font-family:'Instrument Sans',sans-serif;transition:all .15s;border:none;}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--text);}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent);}
+.btn-primary-sm{background:var(--accent);color:#fff;}
+.btn-primary-sm:hover{background:#b03d23;}
+
+/* MODULE LIST */
+.module-list{display:flex;flex-direction:column;gap:10px;margin-bottom:28px;}
+.module-row{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);
+  padding:18px 22px;display:flex;align-items:center;gap:16px;cursor:pointer;transition:all .15s;}
+.module-row:hover:not(.locked-row){border-color:var(--accent);transform:translateX(3px);}
+.module-row.locked-row{opacity:.5;cursor:not-allowed;}
+.module-num{width:36px;height:36px;border-radius:50%;border:2px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;
+  font-family:'JetBrains Mono',monospace;flex-shrink:0;color:var(--muted);}
+.module-num.done-num{border-color:var(--accent2);background:#e8f5e9;color:var(--accent2);}
+.module-num.active-num{border-color:var(--accent);background:#fff5f3;color:var(--accent);}
+.module-info{flex:1;}
+.module-name{font-size:15px;font-weight:600;margin-bottom:3px;}
+.module-meta{font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+.module-right{display:flex;align-items:center;gap:10px;}
+.progress-chip{font-size:12px;font-family:'JetBrains Mono',monospace;
+  padding:4px 10px;border-radius:99px;background:var(--surface2);color:var(--muted);}
+.progress-chip.pass{background:#e8f5e9;color:var(--accent2);}
+.lock-sym{font-size:18px;}
+
+/* MATERIALS */
+.materials-list{display:flex;flex-direction:column;gap:8px;margin-bottom:28px;}
+.material-row{background:var(--surface);border:1.5px solid var(--border);border-radius:10px;
+  padding:14px 18px;display:flex;align-items:center;gap:12px;}
+.mat-icon{font-size:20px;flex-shrink:0;}
+.mat-info{flex:1;}
+.mat-title{font-size:14px;font-weight:600;}
+.mat-sub{font-size:12px;color:var(--muted);}
+.mat-action{padding:6px 12px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;
+  border:1.5px solid var(--border);background:transparent;color:var(--text);
+  font-family:'Instrument Sans',sans-serif;transition:all .15s;text-decoration:none;display:inline-block;}
+.mat-action:hover{border-color:var(--accent);color:var(--accent);}
+
+/* QUIZ */
+.quiz-header{display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:28px;padding-bottom:20px;border-bottom:1.5px solid var(--border);}
+.quiz-meta{font-size:13px;color:var(--muted);}
+.quiz-meta strong{color:var(--text);font-family:'JetBrains Mono',monospace;}
+.mastery-bar-wrap{margin-bottom:28px;}
+.mastery-bar-label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px;}
+.mastery-threshold{color:var(--accent);font-weight:600;}
+.bar-track{height:7px;background:var(--border);border-radius:99px;position:relative;}
+.bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent3),var(--accent2));transition:width .5s ease;}
+.threshold-line{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--accent);border-radius:2px;}
+.question-card{background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:36px;margin-bottom:20px;}
+.q-num-tag{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:18px;display:flex;align-items:center;gap:10px;}
+.q-num-tag::after{content:'';flex:1;height:1px;background:var(--border);}
+.q-passage{background:var(--surface2);border-left:3px solid var(--accent3);border-radius:0 8px 8px 0;
+  padding:18px;font-size:14px;line-height:1.8;color:var(--muted);margin-bottom:24px;font-style:italic;}
+.q-stem{font-size:17px;line-height:1.7;margin-bottom:24px;}
+.options-list{list-style:none;display:flex;flex-direction:column;gap:10px;}
+.opt-btn{display:flex;align-items:flex-start;gap:12px;padding:14px 18px;
+  background:var(--bg);border:1.5px solid var(--border);border-radius:9px;
+  cursor:pointer;transition:all .15s;text-align:left;width:100%;
+  color:var(--text);font-family:'Instrument Sans',sans-serif;font-size:14px;line-height:1.5;}
+.opt-btn:hover:not(:disabled){border-color:var(--accent3);background:#f0f4fa;}
+.opt-letter{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;
+  font-family:'JetBrains Mono',monospace;flex-shrink:0;transition:all .15s;margin-top:1px;}
+.opt-btn:hover:not(:disabled) .opt-letter{border-color:var(--accent3);color:var(--accent3);}
+.opt-btn.selected{border-color:var(--accent3);background:#f0f4fa;}
+.opt-btn.selected .opt-letter{border-color:var(--accent3);background:var(--accent3);color:#fff;}
+.opt-btn.correct{border-color:var(--accent2);background:#f0faf5;}
+.opt-btn.correct .opt-letter{border-color:var(--accent2);background:var(--accent2);color:#fff;}
+.opt-btn.wrong{border-color:#dc2626;background:#fff5f5;}
+.opt-btn.wrong .opt-letter{border-color:#dc2626;background:#dc2626;color:#fff;}
+.opt-btn:disabled{cursor:default;}
+.explanation-box{display:none;background:var(--surface2);border-left:3px solid var(--gold);
+  border-radius:0 8px 8px 0;padding:16px 18px;margin-top:18px;font-size:14px;line-height:1.7;color:var(--text);}
+.explanation-box.visible{display:block;animation:fadeIn .3s ease;}
+.explanation-box strong{color:var(--gold);}
+.quiz-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:4px;}
+.btn-quiz{padding:11px 22px;border-radius:8px;font-family:'Instrument Sans',sans-serif;
+  font-size:14px;font-weight:600;cursor:pointer;transition:all .15s;border:none;}
+.btn-quiz-outline{background:transparent;border:1.5px solid var(--border);color:var(--muted);}
+.btn-quiz-outline:hover{border-color:var(--text);color:var(--text);}
+.btn-quiz-action{background:var(--accent3);color:#fff;}
+.btn-quiz-action:hover{background:#164079;}
+.btn-quiz-action:disabled{opacity:.4;cursor:not-allowed;}
+
+/* RESULT */
+.result-wrap{max-width:540px;margin:20px auto;}
+.result-card{background:var(--surface);border:1.5px solid var(--border);border-radius:20px;
+  padding:48px;text-align:center;}
+.result-icon{font-size:56px;margin-bottom:20px;animation:popIn .5s ease;}
+@keyframes popIn{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.result-title{font-family:'Fraunces',serif;font-size:28px;margin-bottom:8px;}
+.result-sub{color:var(--muted);font-size:14px;margin-bottom:32px;line-height:1.6;}
+.result-score{font-family:'Fraunces',serif;font-size:64px;color:var(--accent);line-height:1;}
+.result-score-lbl{font-size:12px;color:var(--muted);margin-bottom:32px;}
+.result-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px;}
+.r-stat{background:var(--surface2);border-radius:9px;padding:14px;}
+.r-stat-val{font-size:22px;font-weight:700;font-family:'JetBrains Mono',monospace;}
+.r-stat-lbl{font-size:11px;color:var(--muted);margin-top:3px;}
+.mastery-badge{padding:12px 18px;border-radius:9px;font-size:13px;font-weight:600;margin-bottom:28px;}
+.mastery-badge.pass{background:#e8f5e9;color:var(--accent2);border:1.5px solid #a8d5b5;}
+.mastery-badge.fail{background:#fff5f5;color:#dc2626;border:1.5px solid #fca5a5;}
+.result-actions{display:flex;gap:10px;justify-content:center;}
+
+/* PROGRESS TABLE */
+.prog-table{width:100%;background:var(--surface);border:1.5px solid var(--border);
+  border-radius:var(--radius);overflow:hidden;border-collapse:collapse;}
+.prog-table th{text-align:left;padding:12px 18px;font-size:11px;font-weight:600;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  background:var(--surface2);border-bottom:1.5px solid var(--border);}
+.prog-table td{padding:14px 18px;font-size:14px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.prog-table tr:last-child td{border-bottom:none;}
+.status-pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;}
+.pill-done{background:#e8f5e9;color:var(--accent2);}
+.pill-prog{background:#e8f0fa;color:var(--accent3);}
+.pill-locked{background:var(--surface2);color:var(--muted);}
+.pill-new{background:#fff8e1;color:var(--gold);}
+
+/* ══════════════════════════════════
+   ADMIN PANEL
+══════════════════════════════════ */
+#admin-screen .sidebar{background:#1a1814;border-right:1px solid #2d2820;}
+#admin-screen .brand{color:#e06d55;}
+#admin-screen .brand-sub{color:#5a5448;}
+#admin-screen .nav-section{color:#5a5448;}
+#admin-screen .nav-item{color:#c8c0b4;}
+#admin-screen .nav-item:hover{background:#2d2820;}
+#admin-screen .nav-item.active-nav{background:#2d1a14;color:#e06d55;}
+#admin-screen .sidebar-footer{border-top-color:#2d2820;}
+#admin-screen .user-chip{background:#2d2820;}
+#admin-screen .user-name{color:#e8e0d4;}
+#admin-screen .user-role{color:#5a5448;}
+#admin-screen .logout-link{color:#5a5448;}
+#admin-screen .logout-link:hover{color:#c8c0b4;background:#2d2820;}
+
+.admin-content{flex:1;padding:36px 44px;overflow-y:auto;max-height:100vh;}
+.admin-page{display:none;}
+.admin-page.active{display:block;animation:fadeIn .25s ease;}
+
+/* ADMIN CARDS */
+.admin-section{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);
+  margin-bottom:20px;overflow:hidden;}
+.admin-section-head{padding:16px 22px;border-bottom:1.5px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;background:var(--surface2);}
+.admin-section-title{font-size:13px;font-weight:700;letter-spacing:.04em;}
+.admin-section-body{padding:20px 22px;}
+
+/* ADMIN ITEM ROWS */
+.admin-item{display:flex;align-items:center;gap:14px;padding:13px 0;
+  border-bottom:1px solid var(--border);}
+.admin-item:last-child{border-bottom:none;padding-bottom:0;}
+.admin-item-icon{font-size:20px;flex-shrink:0;}
+.admin-item-info{flex:1;}
+.admin-item-name{font-size:14px;font-weight:600;}
+.admin-item-sub{font-size:12px;color:var(--muted);}
+.admin-item-actions{display:flex;gap:6px;flex-shrink:0;}
+.icon-btn{width:30px;height:30px;border-radius:6px;border:1.5px solid var(--border);
+  background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:14px;transition:all .15s;}
+.icon-btn:hover{border-color:var(--accent);background:#fff5f3;}
+.icon-btn.danger:hover{border-color:#dc2626;background:#fff5f5;}
+.icon-btn-enter{border-color:var(--accent3);color:var(--accent3);}
+.icon-btn-enter:hover{background:#f0f4fa;}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;
+  display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px);}
+.modal-overlay.open{display:flex;}
+.modal{background:#fff;border-radius:16px;padding:36px;width:100%;max-width:520px;
+  max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.2);animation:slideUp .25s ease;}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-title{font-family:'Fraunces',serif;font-size:22px;margin-bottom:4px;}
+.modal-sub{color:var(--muted);font-size:13px;margin-bottom:28px;}
+.form-field{margin-bottom:18px;}
+.form-label{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:6px;display:block;}
+.form-input{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:10px 13px;
+  font-family:'Instrument Sans',sans-serif;font-size:14px;outline:none;color:var(--text);
+  background:#fff;transition:border-color .2s;resize:vertical;}
+.form-input:focus{border-color:var(--accent);}
+.form-select{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:10px 13px;
+  font-family:'Instrument Sans',sans-serif;font-size:14px;outline:none;color:var(--text);background:#fff;}
+.form-select:focus{border-color:var(--accent);}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px;padding-top:20px;border-top:1px solid var(--border);}
+.btn-modal-cancel{padding:10px 20px;border:1.5px solid var(--border);border-radius:8px;background:transparent;
+  cursor:pointer;font-family:'Instrument Sans',sans-serif;font-size:14px;color:var(--muted);}
+.btn-modal-cancel:hover{border-color:var(--text);color:var(--text);}
+.btn-modal-save{padding:10px 22px;border:none;border-radius:8px;background:var(--accent);color:#fff;
+  cursor:pointer;font-family:'Instrument Sans',sans-serif;font-size:14px;font-weight:600;}
+.btn-modal-save:hover{background:#b03d23;}
+
+/* OPTIONS BUILDER */
+.option-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;}
+.option-row input{flex:1;}
+.option-correct-toggle{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--border);
+  background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:13px;flex-shrink:0;transition:all .15s;}
+.option-correct-toggle.is-correct{border-color:var(--accent2);background:#e8f5e9;color:var(--accent2);}
+.option-remove{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--border);
+  background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:12px;flex-shrink:0;color:var(--muted);transition:all .15s;}
+.option-remove:hover{border-color:#dc2626;color:#dc2626;}
+.add-option-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;
+  border:1.5px dashed var(--border);border-radius:7px;background:transparent;cursor:pointer;
+  font-size:13px;color:var(--muted);transition:all .15s;font-family:'Instrument Sans',sans-serif;}
+.add-option-btn:hover{border-color:var(--accent);color:var(--accent);}
+.helper-text{font-size:11px;color:var(--muted);margin-top:5px;}
+
+/* STUDENT CODES */
+.code-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;}
+.code-card{background:var(--surface2);border:1.5px solid var(--border);border-radius:9px;padding:14px 16px;}
+.code-val{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700;color:var(--accent3);letter-spacing:.05em;}
+.code-name{font-size:12px;color:var(--muted);margin-top:4px;}
+.code-actions{display:flex;gap:6px;margin-top:10px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--text);color:#fff;
+  border-radius:9px;padding:12px 18px;font-size:14px;z-index:999;
+  transform:translateY(60px);opacity:0;transition:all .3s;max-width:300px;
+  box-shadow:0 8px 32px rgba(0,0,0,.2);}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.success{background:var(--accent2);}
+.toast.error{background:#dc2626;}
+
+/* TABS */
+.tab-bar{display:flex;gap:4px;border-bottom:2px solid var(--border);margin-bottom:24px;}
+.tab-btn{padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer;border:none;
+  background:transparent;color:var(--muted);border-bottom:2px solid transparent;
+  margin-bottom:-2px;font-family:'Instrument Sans',sans-serif;transition:all .15s;}
+.tab-btn.active-tab{color:var(--accent);border-bottom-color:var(--accent);}
+.tab-content{display:none;}
+.tab-content.active-tab-content{display:block;}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:40px 20px;color:var(--muted);}
+.empty-icon{font-size:40px;margin-bottom:12px;}
+.empty-text{font-size:14px;}
+
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+@media(max-width:768px){
+  .login-wrap{grid-template-columns:1fr;}
+  .login-left{display:none;}
+  .sidebar{width:200px;}
+  .main-content,.admin-content{padding:20px;}
+  .stats-row{grid-template-columns:1fr;}
+  .course-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════ LOGIN ═══════ -->
+<div id="login-screen" class="screen active">
+  <div class="login-wrap">
+    <div class="login-left">
+      <div>
+        <div class="login-brand">Prep<br>Wise<em>Exam Preparation Platform</em></div>
+      </div>
+      <div class="login-courses">
+        <span class="course-pill">📝 SAT — Scholastic Assessment Test</span>
+        <span class="course-pill">🌍 TOEFL — Test of English as a Foreign Language</span>
+        <span class="course-pill">🎓 GRE — Graduate Record Examination</span>
+        <span class="course-pill">💼 GMAT — Graduate Management Admission</span>
+      </div>
+    </div>
+    <div class="login-right">
+      <div class="login-title">Welcome back</div>
+      <div class="login-sub">Sign in to access your course portal.</div>
+      <div class="radio-group" style="margin-bottom:22px;">
+        <div class="radio-btn active" onclick="setRole('student',this)">👤 Student</div>
+        <div class="radio-btn" onclick="setRole('teacher',this)">🎓 Teacher</div>
+      </div>
+      <div class="field-wrap">
+        <label class="field-label" id="code-label">Student Code</label>
+        <input class="field-input" id="login-code" type="text" placeholder="Enter your access code" autocomplete="off">
+      </div>
+      <div class="field-wrap" id="name-wrap">
+        <label class="field-label">Your Name</label>
+        <input class="field-input" id="login-name" type="text" placeholder="Your first name">
+      </div>
+      <button class="btn-login" onclick="doLogin()">Enter Portal →</button>
+      <div class="login-hint">
+        Demo student codes: <code>SAT2024</code> · <code>TOEFL01</code><br>
+        Teacher password: <code>teacher123</code>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ STUDENT MAIN ═══════ -->
+<div id="main-screen" class="screen">
+  <aside class="sidebar">
+    <div class="brand">PrepWise</div>
+    <div class="brand-sub">Student Portal</div>
+    <div class="nav-section">Menu</div>
+    <div class="nav-item active-nav" onclick="showPage('dashboard')"><span class="nav-icon">⊞</span>Dashboard</div>
+    <div class="nav-item" onclick="showPage('progress')"><span class="nav-icon">◎</span>My Progress</div>
+    <div class="nav-section">Courses</div>
+    <div id="sidebar-courses"></div>
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="user-avatar" id="s-avatar">S</div>
+        <div><div class="user-name" id="s-name">Student</div><div class="user-role">Student</div></div>
+      </div>
+      <div class="logout-link" onclick="doLogout()">← Sign out</div>
+    </div>
+  </aside>
+  <main class="main-content">
+    <div id="page-dashboard" class="page active">
+      <div class="page-header">
+        <div class="page-title">Dashboard</div>
+        <div class="page-sub">Select a course to start learning.</div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">Modules Completed</div><div class="stat-value" id="stat-done">0</div><div class="stat-detail" id="stat-done-of">of 0 total</div></div>
+        <div class="stat-card"><div class="stat-label">Questions Answered</div><div class="stat-value" id="stat-ans">0</div><div class="stat-detail">across all modules</div></div>
+        <div class="stat-card"><div class="stat-label">Overall Accuracy</div><div class="stat-value" id="stat-acc">—</div><div class="stat-detail">correct answers</div></div>
+      </div>
+      <div class="course-grid" id="dash-course-grid"></div>
+    </div>
+
+    <div id="page-course" class="page">
+      <div class="back-btn" onclick="showPage('dashboard')">← All Courses</div>
+      <div class="page-header">
+        <div class="page-title" id="course-page-title">Course</div>
+        <div class="page-sub" id="course-page-sub"></div>
+      </div>
+      <div class="tab-bar">
+        <button class="tab-btn active-tab" onclick="switchTab('modules',this)">📚 Modules</button>
+        <button class="tab-btn" onclick="switchTab('materials',this)">📎 Materials</button>
+      </div>
+      <div id="tab-modules" class="tab-content active-tab-content">
+        <div class="module-list" id="student-module-list"></div>
+      </div>
+      <div id="tab-materials" class="tab-content">
+        <div class="materials-list" id="student-materials-list"></div>
+      </div>
+    </div>
+
+    <div id="page-quiz" class="page">
+      <div class="quiz-header">
+        <div class="back-btn" onclick="backToCourse()" style="margin-bottom:0">← Back to Module</div>
+        <div class="quiz-meta">Question <strong id="q-cur">1</strong> of <strong id="q-tot">10</strong></div>
+      </div>
+      <div class="mastery-bar-wrap">
+        <div class="mastery-bar-label"><span>Mastery Progress</span><span class="mastery-threshold" id="mastery-lbl">Need 70% to pass</span></div>
+        <div class="bar-track"><div class="bar-fill" id="mastery-bar" style="width:0%"></div><div class="threshold-line" id="threshold-line" style="left:70%"></div></div>
+      </div>
+      <div id="question-container"></div>
+      <div class="quiz-actions">
+        <button class="btn-quiz btn-quiz-outline" id="btn-skip" onclick="skipQ()">Skip</button>
+        <button class="btn-quiz btn-quiz-action" id="btn-submit" onclick="submitAnswer()" disabled>Submit Answer</button>
+        <button class="btn-quiz btn-quiz-action" id="btn-next" onclick="nextQ()" style="display:none">Next →</button>
+      </div>
+    </div>
+
+    <div id="page-result" class="page">
+      <div class="result-wrap">
+        <div class="result-card">
+          <div class="result-icon" id="r-icon">🎯</div>
+          <div class="result-title" id="r-title">Module Complete</div>
+          <div class="result-sub" id="r-sub"></div>
+          <div class="result-score" id="r-score">—</div>
+          <div class="result-score-lbl">Accuracy Score</div>
+          <div class="result-stats">
+            <div class="r-stat"><div class="r-stat-val" id="r-correct" style="color:var(--accent2)">0</div><div class="r-stat-lbl">Correct</div></div>
+            <div class="r-stat"><div class="r-stat-val" id="r-wrong" style="color:#dc2626">0</div><div class="r-stat-lbl">Wrong</div></div>
+            <div class="r-stat"><div class="r-stat-val" id="r-skip" style="color:var(--muted)">0</div><div class="r-stat-lbl">Skipped</div></div>
+          </div>
+          <div class="mastery-badge" id="r-mastery"></div>
+          <div class="result-actions">
+            <button class="btn-quiz btn-quiz-outline" onclick="retryModule()">↺ Retry</button>
+            <button class="btn-quiz btn-quiz-action" onclick="backToCourse()">Back to Course</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="page-progress" class="page">
+      <div class="page-header"><div class="page-title">My Progress</div><div class="page-sub">Performance across all modules.</div></div>
+      <table class="prog-table" id="progress-table">
+        <thead><tr><th>Module</th><th>Course</th><th>Status</th><th>Best Score</th><th>Attempts</th></tr></thead>
+        <tbody id="progress-tbody"></tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<!-- ═══════ ADMIN PANEL ═══════ -->
+<div id="admin-screen" class="screen">
+  <aside class="sidebar">
+    <div class="brand">PrepWise</div>
+    <div class="brand-sub" style="color:#5a5448;">Teacher Panel</div>
+    <div class="nav-section">Admin</div>
+    <div class="nav-item active-nav" onclick="showAdminPage('a-dashboard')"><span class="nav-icon">⊞</span>Overview</div>
+    <div class="nav-item" onclick="showAdminPage('a-courses')"><span class="nav-icon">📚</span>Courses</div>
+    <div class="nav-item" onclick="showAdminPage('a-students')"><span class="nav-icon">👥</span>Students & Codes</div>
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="user-avatar" style="background:#c84b2f;">T</div>
+        <div><div class="user-name">Teacher</div><div class="user-role">Administrator</div></div>
+      </div>
+      <div class="logout-link" onclick="doLogout()">← Sign out</div>
+    </div>
+  </aside>
+  <main class="admin-content">
+
+    <!-- ADMIN DASHBOARD -->
+    <div id="a-dashboard" class="admin-page active">
+      <div class="page-header"><div class="page-title">Overview</div><div class="page-sub">Platform summary at a glance.</div></div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">Total Courses</div><div class="stat-value" id="a-stat-courses">0</div></div>
+        <div class="stat-card"><div class="stat-label">Total Modules</div><div class="stat-value" id="a-stat-modules">0</div></div>
+        <div class="stat-card"><div class="stat-label">Student Codes</div><div class="stat-value" id="a-stat-students">0</div></div>
+      </div>
+      <div class="admin-section">
+        <div class="admin-section-head"><div class="admin-section-title">Quick Start Guide</div></div>
+        <div class="admin-section-body" style="font-size:14px;line-height:2;color:var(--muted);">
+          <b style="color:var(--text);">1.</b> Go to <b>Courses</b> → Add or edit courses (SAT, TOEFL, GRE, GMAT)<br>
+          <b style="color:var(--text);">2.</b> Inside each course, add <b>Modules</b> (e.g. "Reading Comprehension")<br>
+          <b style="color:var(--text);">3.</b> Inside each module, add <b>Quiz Questions</b> (multiple choice)<br>
+          <b style="color:var(--text);">4.</b> Add <b>Materials</b> to each course (PDF links, websites, videos, notes)<br>
+          <b style="color:var(--text);">5.</b> Go to <b>Students & Codes</b> → Create access codes for your students<br>
+          <b style="color:var(--text);">6.</b> Share the code with your student — they log in and start learning!
+        </div>
+      </div>
+    </div>
+
+    <!-- COURSES ADMIN PAGE -->
+    <div id="a-courses" class="admin-page">
+      <div class="page-header">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div><div class="page-title">Courses</div><div class="page-sub">Manage courses, modules, questions and materials.</div></div>
+          <button class="btn-small btn-primary-sm" onclick="openModal('modal-add-course')">+ Add Course</button>
+        </div>
+      </div>
+      <div id="admin-course-list"></div>
+    </div>
+
+    <!-- MODULE EDITOR (inside course) -->
+    <div id="a-module-editor" class="admin-page">
+      <div class="back-btn" onclick="showAdminPage('a-courses')">← All Courses</div>
+      <div class="page-header">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+          <div><div class="page-title" id="me-course-title">Course</div><div class="page-sub">Manage modules, questions and materials.</div></div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-small btn-outline" onclick="openAddModuleModal()">+ Add Module</button>
+            <button class="btn-small btn-primary-sm" onclick="openAddMaterialModal()">+ Add Material</button>
+          </div>
+        </div>
+      </div>
+      <div class="tab-bar">
+        <button class="tab-btn active-tab" onclick="switchAdminTab('ame-modules',this)">📚 Modules & Questions</button>
+        <button class="tab-btn" onclick="switchAdminTab('ame-materials',this)">📎 Materials</button>
+      </div>
+      <div id="ame-modules" class="tab-content active-tab-content">
+        <div id="admin-module-list"></div>
+      </div>
+      <div id="ame-materials" class="tab-content">
+        <div id="admin-materials-list"></div>
+      </div>
+    </div>
+
+    <!-- STUDENTS -->
+    <div id="a-students" class="admin-page">
+      <div class="page-header">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div><div class="page-title">Students & Codes</div><div class="page-sub">Create and manage student access codes.</div></div>
+          <button class="btn-small btn-primary-sm" onclick="openModal('modal-add-code')">+ New Code</button>
+        </div>
+      </div>
+      <div class="admin-section">
+        <div class="admin-section-head"><div class="admin-section-title">Access Codes</div></div>
+        <div class="admin-section-body"><div class="code-grid" id="code-grid"></div></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ═══════ MODALS ═══════ -->
+
+<!-- Add Course -->
+<div class="modal-overlay" id="modal-add-course">
+  <div class="modal">
+    <div class="modal-title" id="modal-course-title">Add Course</div>
+    <div class="modal-sub">Fill in the details for this course.</div>
+    <input type="hidden" id="edit-course-id">
+    <div class="form-field"><label class="form-label">Course Name</label><input class="form-input" id="c-name" placeholder="e.g. SAT Preparation"></div>
+    <div class="form-field"><label class="form-label">Short Code (for display)</label>
+      <select class="form-select" id="c-color">
+        <option value="sat">SAT</option><option value="toefl">TOEFL</option>
+        <option value="gre">GRE</option><option value="gmat">GMAT</option>
+      </select>
+    </div>
+    <div class="form-field"><label class="form-label">Icon (emoji)</label><input class="form-input" id="c-icon" placeholder="📝" maxlength="4"></div>
+    <div class="form-field"><label class="form-label">Description</label><textarea class="form-input" id="c-desc" rows="3" placeholder="Brief description of this course..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" onclick="closeModal('modal-add-course')">Cancel</button>
+      <button class="btn-modal-save" onclick="saveCourse()">Save Course</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Module -->
+<div class="modal-overlay" id="modal-add-module">
+  <div class="modal">
+    <div class="modal-title" id="modal-module-title">Add Module</div>
+    <div class="modal-sub">Modules are groups of questions within a course.</div>
+    <input type="hidden" id="edit-module-id">
+    <div class="form-field"><label class="form-label">Module Name</label><input class="form-input" id="m-name" placeholder="e.g. Reading Comprehension"></div>
+    <div class="form-field"><label class="form-label">Description (optional)</label><textarea class="form-input" id="m-desc" rows="2" placeholder="What will students practice in this module?"></textarea></div>
+    <div class="form-field"><label class="form-label">Mastery Threshold (%)</label>
+      <input class="form-input" id="m-threshold" type="number" min="1" max="100" value="70" placeholder="70">
+      <div class="helper-text">Students must reach this score to unlock the next module.</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" onclick="closeModal('modal-add-module')">Cancel</button>
+      <button class="btn-modal-save" onclick="saveModule()">Save Module</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Question -->
+<div class="modal-overlay" id="modal-add-question">
+  <div class="modal">
+    <div class="modal-title" id="modal-q-title">Add Question</div>
+    <div class="modal-sub">Multiple choice question with one correct answer.</div>
+    <input type="hidden" id="edit-q-id">
+    <div class="form-field"><label class="form-label">Passage / Context (optional)</label><textarea class="form-input" id="q-passage" rows="3" placeholder="Paste a reading passage or context here if needed..."></textarea></div>
+    <div class="form-field"><label class="form-label">Question Stem *</label><textarea class="form-input" id="q-stem" rows="2" placeholder="The question text goes here..."></textarea></div>
+    <div class="form-field">
+      <label class="form-label">Answer Options *</label>
+      <div class="helper-text" style="margin-bottom:10px;">Click ✓ next to the correct answer.</div>
+      <div id="options-builder"></div>
+      <button class="add-option-btn" onclick="addOptionRow()">+ Add option</button>
+    </div>
+    <div class="form-field"><label class="form-label">Explanation (shown after answering)</label><textarea class="form-input" id="q-explanation" rows="3" placeholder="Explain why the correct answer is right..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" onclick="closeModal('modal-add-question')">Cancel</button>
+      <button class="btn-modal-save" onclick="saveQuestion()">Save Question</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Material -->
+<div class="modal-overlay" id="modal-add-material">
+  <div class="modal">
+    <div class="modal-title" id="modal-mat-title">Add Material</div>
+    <div class="modal-sub">Add a resource for students to access in this course.</div>
+    <input type="hidden" id="edit-mat-id">
+    <div class="form-field"><label class="form-label">Material Type</label>
+      <select class="form-select" id="mat-type" onchange="updateMatForm()">
+        <option value="pdf">📄 PDF Document</option>
+        <option value="link">🔗 Website Link</option>
+        <option value="video">🎬 Video (YouTube etc.)</option>
+        <option value="note">📝 Text / Note</option>
+      </select>
+    </div>
+    <div class="form-field"><label class="form-label">Title</label><input class="form-input" id="mat-title" placeholder="e.g. SAT Reading Strategy Guide"></div>
+    <div class="form-field" id="mat-url-wrap"><label class="form-label" id="mat-url-label">URL / Link</label><input class="form-input" id="mat-url" placeholder="https://..."></div>
+    <div class="form-field" id="mat-note-wrap" style="display:none;"><label class="form-label">Note Content</label><textarea class="form-input" id="mat-note" rows="5" placeholder="Write your note or instructions here..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" onclick="closeModal('modal-add-material')">Cancel</button>
+      <button class="btn-modal-save" onclick="saveMaterial()">Save Material</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Student Code -->
+<div class="modal-overlay" id="modal-add-code">
+  <div class="modal">
+    <div class="modal-title">Create Student Code</div>
+    <div class="modal-sub">Generate an access code for a student.</div>
+    <div class="form-field"><label class="form-label">Student Name</label><input class="form-input" id="code-student-name" placeholder="Student's name"></div>
+    <div class="form-field"><label class="form-label">Access Code</label>
+      <div style="display:flex;gap:8px;">
+        <input class="form-input" id="code-value" placeholder="e.g. JOHN2024" style="text-transform:uppercase">
+        <button class="btn-small btn-outline" onclick="generateCode()" style="white-space:nowrap;">🎲 Generate</button>
+      </div>
+      <div class="helper-text">Share this code with the student to log in.</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" onclick="closeModal('modal-add-code')">Cancel</button>
+      <button class="btn-modal-save" onclick="saveStudentCode()">Create Code</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  STORAGE HELPERS
+// ══════════════════════════════════════════════════════
+const DB_KEY = 'prepwise_db';
+
+function getDB() {
+  try { return JSON.parse(localStorage.getItem(DB_KEY)) || getDefaultDB(); }
+  catch(e) { return getDefaultDB(); }
+}
+
+function saveDB(db) { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+
+function getDefaultDB() {
+  return {
+    courses: [
+      { id:'c1', name:'SAT Preparation', color:'sat', icon:'📝', desc:'Complete SAT prep covering Reading, Writing & Language, and Math.', modules:[], materials:[] },
+      { id:'c2', name:'TOEFL Preparation', color:'toefl', icon:'🌍', desc:'Academic English proficiency for university admissions.', modules:[], materials:[] },
+      { id:'c3', name:'GRE Preparation', color:'gre', icon:'🎓', desc:'Graduate school entrance exam covering Verbal, Quantitative & Analytical.', modules:[], materials:[] },
+      { id:'c4', name:'GMAT Preparation', color:'gmat', icon:'💼', desc:'Business school admission test covering Verbal, Quant, IR & AWA.', modules:[], materials:[] },
+    ],
+    students: [
+      { code:'SAT2024', name:'Demo Student' },
+      { code:'TOEFL01', name:'Test Student' },
+    ],
+    progress: {}
+  };
+}
+
+// ══════════════════════════════════════════════════════
+//  SESSION STATE
+// ══════════════════════════════════════════════════════
+let session = { role: null, code: null, name: null };
+let currentCourseId = null;
+let currentModuleId = null;
+let adminCurrentCourseId = null;
+
+let quizState = { moduleId: null, questions: [], current: 0, answers: [], selected: null };
+
+// ══════════════════════════════════════════════════════
+//  LOGIN
+// ══════════════════════════════════════════════════════
+let loginRole = 'student';
+
+function setRole(role, el) {
+  loginRole = role;
+  document.querySelectorAll('.radio-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('code-label').textContent = role === 'teacher' ? 'Teacher Password' : 'Student Code';
+  document.getElementById('name-wrap').style.display = role === 'teacher' ? 'none' : '';
+}
+
+function doLogin() {
+  const code = document.getElementById('login-code').value.trim();
+  const name = document.getElementById('login-name').value.trim();
+
+  if (loginRole === 'teacher') {
+    if (code !== 'teacher123') { toast('Wrong teacher password.', 'error'); return; }
+    session = { role: 'teacher', code: 'teacher', name: 'Teacher' };
+    document.getElementById('login-screen').classList.remove('active');
+    document.getElementById('admin-screen').classList.add('active');
+    renderAdminOverview();
+    renderAdminCourses();
+    renderStudentCodes();
+    return;
+  }
+
+  const db = getDB();
+  const student = db.students.find(s => s.code.toUpperCase() === code.toUpperCase());
+  if (!student && !['SAT2024','TOEFL01','IELTS99','DEMO'].includes(code.toUpperCase())) {
+    toast('Invalid access code.', 'error'); return;
+  }
+  if (!name) { toast('Please enter your name.', 'error'); return; }
+
+  session = { role: 'student', code: code.toUpperCase(), name };
+
+  // init progress
+  if (!db.progress[session.code]) db.progress[session.code] = {};
+  db.courses.forEach(c => {
+    c.modules.forEach(m => {
+      const key = c.id + '_' + m.id;
+      if (!db.progress[session.code][key]) db.progress[session.code][key] = { completed:false, bestScore:0, attempts:0, correct:0, total:0 };
+    });
+  });
+  saveDB(db);
+
+  document.getElementById('login-screen').classList.remove('active');
+  document.getElementById('main-screen').classList.add('active');
+  document.getElementById('s-name').textContent = session.name;
+  document.getElementById('s-avatar').textContent = session.name[0].toUpperCase();
+
+  renderSidebarCourses();
+  renderStudentDashboard();
+  showPage('dashboard');
+}
+
+function doLogout() {
+  session = { role:null, code:null, name:null };
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('login-screen').classList.add('active');
+  document.getElementById('login-code').value = '';
+  document.getElementById('login-name').value = '';
+}
+
+// ══════════════════════════════════════════════════════
+//  STUDENT PAGES
+// ══════════════════════════════════════════════════════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('#main-screen .nav-item').forEach(n => n.classList.remove('active-nav'));
+  if (id === 'dashboard') { renderStudentDashboard(); document.querySelectorAll('#main-screen .nav-item')[0].classList.add('active-nav'); }
+  if (id === 'progress') { renderProgress(); document.querySelectorAll('#main-screen .nav-item')[1].classList.add('active-nav'); }
+}
+
+function renderSidebarCourses() {
+  const db = getDB();
+  const el = document.getElementById('sidebar-courses');
+  el.innerHTML = db.courses.map(c => `
+    <div class="nav-item" onclick="openCourse('${c.id}')">
+      <span class="nav-icon">${c.icon}</span>${c.name}
+    </div>`).join('');
+}
+
+function renderStudentDashboard() {
+  const db = getDB();
+  const prog = db.progress[session.code] || {};
+  let done=0, total=0, answered=0, correct=0;
+  db.courses.forEach(c => c.modules.forEach(m => {
+    const key = c.id+'_'+m.id;
+    const p = prog[key];
+    if(p){ total++; if(p.completed) done++; answered+=p.total; correct+=p.correct; }
+  }));
+  document.getElementById('stat-done').textContent = done;
+  document.getElementById('stat-done-of').textContent = `of ${total} total`;
+  document.getElementById('stat-ans').textContent = answered;
+  document.getElementById('stat-acc').textContent = answered>0 ? Math.round(correct/answered*100)+'%' : '—';
+
+  const grid = document.getElementById('dash-course-grid');
+  grid.innerHTML = db.courses.map(c => {
+    const mCount = c.modules.length;
+    const matCount = c.materials ? c.materials.length : 0;
+    return `<div class="course-card" data-color="${c.color}" onclick="openCourse('${c.id}')">
+      <div class="course-icon">${c.icon}</div>
+      <div class="course-title">${c.name}</div>
+      <div class="course-desc">${c.desc}</div>
+      <div class="course-meta"><span>${mCount} module${mCount!==1?'s':''}</span><span class="meta-dot">·</span><span>${matCount} material${matCount!==1?'s':''}</span></div>
+    </div>`;
+  }).join('');
+}
+
+function openCourse(courseId) {
+  currentCourseId = courseId;
+  const db = getDB();
+  const course = db.courses.find(c => c.id === courseId);
+  document.getElementById('course-page-title').textContent = course.name;
+  document.getElementById('course-page-sub').textContent = course.desc;
+
+  renderStudentModules(course);
+  renderStudentMaterials(course);
+  showPage('course');
+}
+
+function renderStudentModules(course) {
+  const db = getDB();
+  const prog = db.progress[session.code] || {};
+  const el = document.getElementById('student-module-list');
+
+  if (!course.modules.length) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">No modules yet in this course.</div></div>';
+    return;
+  }
+
+  el.innerHTML = course.modules.map((m, i) => {
+    const key = course.id+'_'+m.id;
+    const p = prog[key] || { completed:false, bestScore:0, attempts:0 };
+    const unlocked = i===0 || (prog[course.id+'_'+course.modules[i-1].id]||{}).completed;
+    const score = p.attempts>0 ? Math.round(p.bestScore*100)+'%' : '—';
+    let numClass = unlocked ? (p.completed ? 'done-num' : 'active-num') : '';
+    let numContent = p.completed ? '✓' : (i+1);
+    let right = '';
+    if(!unlocked) right = '<span class="lock-sym">🔒</span>';
+    else if(p.completed) right = `<span class="progress-chip pass">✅ ${score}</span>`;
+    else if(p.attempts>0) right = `<span class="progress-chip">${score}</span>`;
+
+    return `<div class="module-row${!unlocked?' locked-row':''}" onclick="${unlocked?`startModule('${course.id}','${m.id}')`:''}" >
+      <div class="module-num ${numClass}">${numContent}</div>
+      <div class="module-info">
+        <div class="module-name">${m.name}</div>
+        <div class="module-meta">${m.questions?m.questions.length:0} questions · threshold ${m.threshold||70}%</div>
+      </div>
+      <div class="module-right">${right}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderStudentMaterials(course) {
+  const el = document.getElementById('student-materials-list');
+  const mats = course.materials || [];
+  if (!mats.length) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">No materials added yet.</div></div>';
+    return;
+  }
+  const icons = { pdf:'📄', link:'🔗', video:'🎬', note:'📝' };
+  el.innerHTML = mats.map(mat => {
+    let action = '';
+    if (mat.type === 'note') {
+      action = `<button class="mat-action" onclick="showNote('${mat.id}')">Read</button>`;
+    } else if (mat.url) {
+      action = `<a class="mat-action" href="${mat.url}" target="_blank" rel="noopener">Open →</a>`;
+    }
+    return `<div class="material-row">
+      <span class="mat-icon">${icons[mat.type]||'📎'}</span>
+      <div class="mat-info"><div class="mat-title">${mat.title}</div><div class="mat-sub">${mat.type.toUpperCase()}${mat.url?' · '+mat.url.substring(0,40)+'...':''}</div></div>
+      ${action}
+    </div>`;
+  }).join('');
+}
+
+function showNote(matId) {
+  const db = getDB();
+  const course = db.courses.find(c=>c.id===currentCourseId);
+  const mat = (course.materials||[]).find(m=>m.id===matId);
+  if(!mat) return;
+  alert('📝 ' + mat.title + '\n\n' + mat.note);
+}
+
+function switchTab(tabId, btn) {
+  document.querySelectorAll('#page-course .tab-btn').forEach(b=>b.classList.remove('active-tab'));
+  document.querySelectorAll('#page-course .tab-content').forEach(c=>c.classList.remove('active-tab-content'));
+  btn.classList.add('active-tab');
+  document.getElementById('tab-'+tabId).classList.add('active-tab-content');
+}
+
+// ══════════════════════════════════════════════════════
+//  QUIZ ENGINE
+// ══════════════════════════════════════════════════════
+function startModule(courseId, moduleId) {
+  const db = getDB();
+  const course = db.courses.find(c=>c.id===courseId);
+  const mod = course.modules.find(m=>m.id===moduleId);
+  if(!mod.questions||!mod.questions.length){ toast('This module has no questions yet.','error'); return; }
+
+  currentCourseId = courseId;
+  currentModuleId = moduleId;
+  quizState = { courseId, moduleId, questions:[...mod.questions], current:0, answers:new Array(mod.questions.length).fill(null), selected:null };
+
+  const threshold = (mod.threshold||70)/100;
+  document.getElementById('mastery-lbl').textContent = `Need ${mod.threshold||70}% to pass`;
+  document.getElementById('threshold-line').style.left = (mod.threshold||70)+'%';
+
+  renderQuestion();
+  showPage('quiz');
+}
+
+function renderQuestion() {
+  const {questions,current} = quizState;
+  const q = questions[current];
+  document.getElementById('q-cur').textContent = current+1;
+  document.getElementById('q-tot').textContent = questions.length;
+  updateMasteryBar();
+
+  const letters = ['A','B','C','D','E','F'];
+  const opts = (q.options||[]).map((o,i)=>`
+    <li><button class="opt-btn" onclick="selectOpt(${i})" data-idx="${i}">
+      <span class="opt-letter">${letters[i]}</span><span>${o.text||o}</span>
+    </button></li>`).join('');
+
+  document.getElementById('question-container').innerHTML = `
+    <div class="question-card">
+      <div class="q-num-tag">Question ${current+1}</div>
+      ${q.passage?`<div class="q-passage">${q.passage}</div>`:''}
+      <div class="q-stem">${q.stem}</div>
+      <ul class="options-list">${opts}</ul>
+      <div class="explanation-box" id="explanation-box">${q.explanation?'<strong>Explanation:</strong> '+q.explanation:''}</div>
+    </div>`;
+
+  document.getElementById('btn-submit').style.display='';
+  document.getElementById('btn-submit').disabled=true;
+  document.getElementById('btn-next').style.display='none';
+  document.getElementById('btn-skip').style.display='';
+  document.getElementById('btn-skip').disabled=false;
+}
+
+function selectOpt(idx) {
+  if(quizState.answers[quizState.current]!==null && document.querySelector('.opt-btn.correct')) return;
+  quizState.selected = idx;
+  document.querySelectorAll('.opt-btn').forEach((b,i)=>b.classList.toggle('selected',i===idx));
+  document.getElementById('btn-submit').disabled=false;
+}
+
+function submitAnswer() {
+  const {questions,current,selected} = quizState;
+  const q = questions[current];
+  quizState.answers[current] = selected;
+  document.querySelectorAll('.opt-btn').forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.correct) b.classList.add('correct');
+    else if(i===selected&&selected!==q.correct) b.classList.add('wrong');
+    b.classList.remove('selected');
+  });
+  if(q.explanation) document.getElementById('explanation-box').classList.add('visible');
+  document.getElementById('btn-submit').style.display='none';
+  document.getElementById('btn-skip').style.display='none';
+  document.getElementById('btn-next').style.display='';
+  document.getElementById('btn-next').textContent = current<questions.length-1?'Next →':'Finish Quiz';
+  updateMasteryBar();
+}
+
+function skipQ() { quizState.answers[quizState.current]=null; nextQ(); }
+
+function nextQ() {
+  if(quizState.current<quizState.questions.length-1){ quizState.current++; quizState.selected=null; renderQuestion(); }
+  else finishQuiz();
+}
+
+function updateMasteryBar() {
+  const {answers,questions} = quizState;
+  const answered = answers.filter(a=>a!==null).length;
+  if(!answered){ document.getElementById('mastery-bar').style.width='0%'; return; }
+  const correct = answers.filter((a,i)=>a!==null&&a===questions[i].correct).length;
+  const pct = Math.round(correct/questions.length*100);
+  document.getElementById('mastery-bar').style.width=pct+'%';
+}
+
+function finishQuiz() {
+  const {courseId,moduleId,questions,answers} = quizState;
+  const db = getDB();
+  const course = db.courses.find(c=>c.id===courseId);
+  const mod = course.modules.find(m=>m.id===moduleId);
+  const threshold = (mod.threshold||70)/100;
+  const correct = answers.filter((a,i)=>a!==null&&a===questions[i].correct).length;
+  const skipped = answers.filter(a=>a===null).length;
+  const wrong = questions.length-correct-skipped;
+  const score = correct/questions.length;
+  const passed = score>=threshold;
+
+  if(!db.progress[session.code]) db.progress[session.code]={};
+  const key = courseId+'_'+moduleId;
+  const p = db.progress[session.code][key]||{completed:false,bestScore:0,attempts:0,correct:0,total:0};
+  p.attempts++; p.total+=questions.length; p.correct+=correct;
+  if(score>p.bestScore) p.bestScore=score;
+  if(passed) p.completed=true;
+  db.progress[session.code][key]=p;
+  saveDB(db);
+
+  document.getElementById('r-icon').textContent = passed?'🏆':'📚';
+  document.getElementById('r-title').textContent = passed?'Module Unlocked!':'Keep Practicing';
+  document.getElementById('r-sub').textContent = passed
+    ? `Great job! You scored ${Math.round(score*100)}% and unlocked the next module.`
+    : `You scored ${Math.round(score*100)}%. You need ${mod.threshold||70}% to unlock the next module.`;
+  document.getElementById('r-score').textContent = Math.round(score*100)+'%';
+  document.getElementById('r-correct').textContent = correct;
+  document.getElementById('r-wrong').textContent = wrong;
+  document.getElementById('r-skip').textContent = skipped;
+  const mb = document.getElementById('r-mastery');
+  mb.className = 'mastery-badge '+(passed?'pass':'fail');
+  mb.textContent = passed?'✅ Mastery achieved — next module unlocked!':`❌ Score below ${mod.threshold||70}% — retry to unlock`;
+
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-result').classList.add('active');
+}
+
+function retryModule() { startModule(quizState.courseId, quizState.moduleId); }
+function backToCourse() { openCourse(currentCourseId); }
+
+function renderProgress() {
+  const db = getDB();
+  const prog = db.progress[session.code]||{};
+  const tbody = document.getElementById('progress-tbody');
+  tbody.innerHTML = '';
+  db.courses.forEach(course => {
+    course.modules.forEach((m,i)=>{
+      const key = course.id+'_'+m.id;
+      const p = prog[key]||{completed:false,bestScore:0,attempts:0};
+      const prevUnlocked = i===0 || (prog[course.id+'_'+course.modules[i-1].id]||{}).completed;
+      let pill = '';
+      if(!prevUnlocked) pill='<span class="status-pill pill-locked">Locked</span>';
+      else if(p.completed) pill='<span class="status-pill pill-done">Completed</span>';
+      else if(p.attempts>0) pill='<span class="status-pill pill-prog">In Progress</span>';
+      else pill='<span class="status-pill pill-new">Not Started</span>';
+      const tr = document.createElement('tr');
+      tr.innerHTML=`<td><strong>${m.name}</strong></td><td>${course.icon} ${course.name}</td><td>${pill}</td>
+        <td style="font-family:'JetBrains Mono',monospace;font-size:13px">${p.attempts>0?Math.round(p.bestScore*100)+'%':'—'}</td>
+        <td style="font-family:'JetBrains Mono',monospace;font-size:13px">${p.attempts}</td>`;
+      tbody.appendChild(tr);
+    });
+  });
+  if(!tbody.children.length) tbody.innerHTML='<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--muted)">No modules yet.</td></tr>';
+}
+
+// ══════════════════════════════════════════════════════
+//  ADMIN PAGES
+// ══════════════════════════════════════════════════════
+function showAdminPage(id) {
+  document.querySelectorAll('.admin-page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('#admin-screen .nav-item').forEach(n=>n.classList.remove('active-nav'));
+  const map={'a-dashboard':0,'a-courses':1,'a-students':2};
+  if(map[id]!==undefined) document.querySelectorAll('#admin-screen .nav-item')[map[id]].classList.add('active-nav');
+}
+
+function renderAdminOverview() {
+  const db=getDB();
+  let mods=0;
+  db.courses.forEach(c=>mods+=c.modules.length);
+  document.getElementById('a-stat-courses').textContent=db.courses.length;
+  document.getElementById('a-stat-modules').textContent=mods;
+  document.getElementById('a-stat-students').textContent=db.students.length;
+}
+
+function renderAdminCourses() {
+  const db=getDB();
+  const el=document.getElementById('admin-course-list');
+  if(!db.courses.length){ el.innerHTML='<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">No courses yet.</div></div>'; return; }
+  el.innerHTML=db.courses.map(c=>`
+    <div class="admin-section">
+      <div class="admin-section-head">
+        <div class="admin-section-title">${c.icon} ${c.name} <span style="font-weight:400;color:var(--muted);font-size:12px">(${c.modules.length} modules)</span></div>
+        <div style="display:flex;gap:6px;">
+          <button class="icon-btn icon-btn-enter" title="Manage modules" onclick="enterCourseAdmin('${c.id}')">▶</button>
+          <button class="icon-btn" title="Edit" onclick="editCourse('${c.id}')">✏️</button>
+          <button class="icon-btn danger" title="Delete" onclick="deleteCourse('${c.id}')">🗑</button>
+        </div>
+      </div>
+      <div class="admin-section-body" style="color:var(--muted);font-size:13px;">${c.desc}</div>
+    </div>`).join('');
+}
+
+function enterCourseAdmin(courseId) {
+  adminCurrentCourseId = courseId;
+  const db=getDB();
+  const c=db.courses.find(x=>x.id===courseId);
+  document.getElementById('me-course-title').textContent=c.icon+' '+c.name;
+  renderAdminModules(c);
+  renderAdminMaterials(c);
+  showAdminPage('a-module-editor');
+}
+
+function renderAdminModules(course) {
+  const el=document.getElementById('admin-module-list');
+  if(!course.modules.length){
+    el.innerHTML='<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">No modules yet. Click "Add Module" to start.</div></div>'; return;
+  }
+  el.innerHTML=course.modules.map((m,i)=>{
+    const qCount=m.questions?m.questions.length:0;
+    const qList = m.questions&&m.questions.length ? m.questions.map((q,qi)=>`
+      <div class="admin-item" style="padding-left:16px;">
+        <span class="admin-item-icon">❓</span>
+        <div class="admin-item-info">
+          <div class="admin-item-name" style="font-size:13px;">${qi+1}. ${q.stem.substring(0,60)}${q.stem.length>60?'...':''}</div>
+          <div class="admin-item-sub">${q.options?q.options.length:0} options · Answer: ${['A','B','C','D','E'][q.correct]||q.correct}</div>
+        </div>
+        <div class="admin-item-actions">
+          <button class="icon-btn" onclick="editQuestion('${course.id}','${m.id}','${q.id}')">✏️</button>
+          <button class="icon-btn danger" onclick="deleteQuestion('${course.id}','${m.id}','${q.id}')">🗑</button>
+        </div>
+      </div>`).join('') : '<div style="padding:12px 16px;font-size:13px;color:var(--muted);">No questions yet.</div>';
+
+    return `<div class="admin-section" style="margin-bottom:16px;">
+      <div class="admin-section-head">
+        <div class="admin-section-title">Module ${i+1}: ${m.name} <span style="font-weight:400;color:var(--muted);font-size:12px">(${qCount} questions · ${m.threshold||70}% threshold)</span></div>
+        <div style="display:flex;gap:6px;">
+          <button class="icon-btn btn-primary-sm" style="border:none;color:#fff;font-size:11px;width:auto;padding:0 10px;font-family:'Instrument Sans',sans-serif;font-weight:600;" onclick="openAddQuestionModal('${course.id}','${m.id}')">+ Question</button>
+          <button class="icon-btn" onclick="editModule('${course.id}','${m.id}')">✏️</button>
+          <button class="icon-btn danger" onclick="deleteModule('${course.id}','${m.id}')">🗑</button>
+        </div>
+      </div>
+      <div class="admin-section-body" style="padding:0;">${qList}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderAdminMaterials(course) {
+  const el=document.getElementById('admin-materials-list');
+  const mats=course.materials||[];
+  const icons={pdf:'📄',link:'🔗',video:'🎬',note:'📝'};
+  if(!mats.length){
+    el.innerHTML='<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">No materials yet. Click "Add Material" to start.</div></div>'; return;
+  }
+  el.innerHTML='<div class="admin-section"><div class="admin-section-body">'+mats.map(mat=>`
+    <div class="admin-item">
+      <span class="admin-item-icon">${icons[mat.type]||'📎'}</span>
+      <div class="admin-item-info">
+        <div class="admin-item-name">${mat.title}</div>
+        <div class="admin-item-sub">${mat.type.toUpperCase()}${mat.url?' · '+mat.url.substring(0,50):''}</div>
+      </div>
+      <div class="admin-item-actions">
+        <button class="icon-btn" onclick="editMaterial('${course.id}','${mat.id}')">✏️</button>
+        <button class="icon-btn danger" onclick="deleteMaterial('${course.id}','${mat.id}')">🗑</button>
+      </div>
+    </div>`).join('')+'</div></div>';
+}
+
+function switchAdminTab(tabId,btn){
+  document.querySelectorAll('#a-module-editor .tab-btn').forEach(b=>b.classList.remove('active-tab'));
+  document.querySelectorAll('#a-module-editor .tab-content').forEach(c=>c.classList.remove('active-tab-content'));
+  btn.classList.add('active-tab');
+  document.getElementById(tabId).classList.add('active-tab-content');
+}
+
+// ══════════════════════════════════════════════════════
+//  COURSE CRUD
+// ══════════════════════════════════════════════════════
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+function editCourse(courseId){
+  const db=getDB();
+  const c=db.courses.find(x=>x.id===courseId);
+  document.getElementById('edit-course-id').value=courseId;
+  document.getElementById('c-name').value=c.name;
+  document.getElementById('c-color').value=c.color;
+  document.getElementById('c-icon').value=c.icon;
+  document.getElementById('c-desc').value=c.desc;
+  document.getElementById('modal-course-title').textContent='Edit Course';
+  openModal('modal-add-course');
+}
+
+function saveCourse(){
+  const name=document.getElementById('c-name').value.trim();
+  const color=document.getElementById('c-color').value;
+  const icon=document.getElementById('c-icon').value.trim()||'📚';
+  const desc=document.getElementById('c-desc').value.trim();
+  if(!name){toast('Course name is required.','error');return;}
+  const db=getDB();
+  const editId=document.getElementById('edit-course-id').value;
+  if(editId){
+    const c=db.courses.find(x=>x.id===editId);
+    c.name=name;c.color=color;c.icon=icon;c.desc=desc;
+  } else {
+    db.courses.push({id:'c'+Date.now(),name,color,icon,desc,modules:[],materials:[]});
+  }
+  saveDB(db);
+  closeModal('modal-add-course');
+  renderAdminCourses();
+  renderAdminOverview();
+  toast('Course saved!','success');
+  document.getElementById('edit-course-id').value='';
+}
+
+function deleteCourse(courseId){
+  if(!confirm('Delete this course and all its modules/questions?')) return;
+  const db=getDB();
+  db.courses=db.courses.filter(c=>c.id!==courseId);
+  saveDB(db);
+  renderAdminCourses();
+  renderAdminOverview();
+  toast('Course deleted.');
+}
+
+// ══════════════════════════════════════════════════════
+//  MODULE CRUD
+// ══════════════════════════════════════════════════════
+function openAddModuleModal(){
+  document.getElementById('edit-module-id').value='';
+  document.getElementById('m-name').value='';
+  document.getElementById('m-desc').value='';
+  document.getElementById('m-threshold').value='70';
+  document.getElementById('modal-module-title').textContent='Add Module';
+  openModal('modal-add-module');
+}
+
+function editModule(courseId,moduleId){
+  const db=getDB();
+  const c=db.courses.find(x=>x.id===courseId);
+  const m=c.modules.find(x=>x.id===moduleId);
+  document.getElementById('edit-module-id').value=moduleId;
+  document.getElementById('m-name').value=m.name;
+  document.getElementById('m-desc').value=m.desc||'';
+  document.getElementById('m-threshold').value=m.threshold||70;
+  document.getElementById('modal-module-title').textContent='Edit Module';
+  openModal('modal-add-module');
+}
+
+function saveModule(){
+  const name=document.getElementById('m-name').value.trim();
+  const desc=document.getElementById('m-desc').value.trim();
+  const threshold=parseInt(document.getElementById('m-threshold').value)||70;
+  if(!name){toast('Module name is required.','error');return;}
+  const db=getDB();
+  const c=db.courses.find(x=>x.id===adminCurrentCourseId);
+  const editId=document.getElementById('edit-module-id').value;
+  if(editId){
+    const m=c.modules.find(x=>x.id===editId);
+    m.name=name;m.desc=desc;m.threshold=threshold;
+  } else {
+    c.modules.push({id:'m'+Date.now(),name,desc,threshold,questions:[]});
+  }
+  saveDB(db);
+  closeModal('modal-add-module');
+  renderAdminModules(c);
+  renderAdminOverview();
+  toast('Module saved!','success');
+}
+
+function deleteModule(courseId,moduleId){
+  if(!confirm('Delete this module and all its questions?')) return;
+  const db=getDB();
+  const c=db.courses.find(x=>x.id===courseId);
+  c.modules=c.modules.filter(m=>m.id!==moduleId);
+  saveDB(db);
+  renderAdminModules(c);
+  renderAdminOverview();
+  toast('Module deleted.');
+}
+
+// ══════════════════════════════════════════════════════
+//  QUESTION CRUD
+// ══════════════════════════════════════════════════════
+let editingQCourseId=null, editingQModuleId=null;
+
+function openAddQuestionModal(courseId,moduleId){
+  editingQCourseId=courseId; editingQModuleId=moduleId;
+  document.getElementById('edit-q-id').value='';
+  document.getElementById('q-passage').value='';
+  document.getElementById('q-stem').value='';
+  document.getElementById('q-explanation').value='';
+  document.getElementById('modal-q-title').textContent='Add Question';
+  buildOptionsBuilder([{text:'',correct:false},{text:'',correct:false},{text:'',correct:false},{text:'',correct:false}]);
+  openModal('modal-add-question');
+}
+
+function editQuestion(courseId,moduleId,questionId){
+  editingQCourseId=courseId; editingQModuleId=moduleId;
+  const db=getDB();
+  const c=db.courses.find(x=>x.id===courseId);
+  const m=c.modules.find(x=>x.id===moduleId);
+  const q=m.questions.find(x=>x.id===questionId);
+  document.getElementById('edit-q-id').value=questionId;
+  document.getElementById('q-passage').value=q.passage||'';
+  document.getElementById('q-stem').value=q.stem||'';
+  document.getElementById('q-explanation').value=q.explanation||'';
+  document.getElementById('modal-q-title').textContent='Edit Question';
+  const opts=(q.options||[]).map((o,i)=>({text:o.text||o,correct:i===q.correct}));
+  buildOptionsBuilder(opts);
+  openModal('modal-add-question');
+}
+
+function buildOptionsBuilder(opts){
+  const el=document.getElementById('options-builder');
+  el.innerHTML='';
+  opts.forEach((o,i)=>el.appendChild(createOptionRow(o.text,o.correct)));
+}
+
+function createOptionRow(text='',isCorrect=false){
+  const div=document.createElement('div');
+  div.className='option-row';
+  div.innerHTML=`
+    <input class="form-input" placeholder="Option text..." value="${text.replace(/"/g,'&quot;')}" style="flex:1;">
+    <button class="option-correct-toggle${isCorrect?' is-correct':''}" title="Mark as correct" onclick="toggleCorrect(this)">✓</button>
+    <button class="option-remove" onclick="this.parentElement.remove()">×</button>`;
+  return div;
+}
+
+function addOptionRow(){ document.getElementById('options-builder').appendChild(createOptionRow()); }
+
+function toggleCorrect(btn){
+  // unmark all
+  document.querySelectorAll('.option-correct-toggle').forEach(b=>b.classList.remove('is-correct'));
+  btn.classList.add('is-correct');
+}
+
+function saveQuestion(){
+  const stem=document.getElementById('q-stem').value.trim();
+  if(!stem){toast('Question stem is required.','error');return;}
+  const rows=document.querySelectorAll('#options-builder .option-row');
+  const options=[]; let correctIdx=-1;
+  rows.forEach((row,i)=>{
+    const text=row.querySelector('input').value.trim();
+    const isCorrect=row.querySelector('.option-correct-toggle').classList.contains('is-correct');
+    if(text) options.push({text});
+    if(isCorrect) correctIdx=options.length-1;
+  });
+  if(options.length<2){toast('Add at least 2 options.','error');return;}
+  if(correctIdx===-1){toast('Mark one option as correct (✓).','error');return;}
+
+  const db=getDB();
+  const c=db.courses.find(x=>x.id===editingQCourseId);
+  const m=c.modules.find(x=>x.id===editingQModuleId);
+  const editId=document.getElementById('edit-q-id').value;
+  const q={
+    id:editId||'q'+Date.now(),
+    passage:document.getElementById('q-passage').value.trim(),
+    stem,options,correct:correctIdx,
+    explanation:document.getElementById('q-explanation').value.trim()
+  };
+  if(editId){ const idx=m.questions.findIndex(x=>x.id===editId); m.questions[idx]=q; }
+  else m.questions.push(q);
+  saveDB(db);
+  closeModal('modal-add-question');
+  renderAdminModules(c);
+  toast('Question saved!','success');
+}
+
+function deleteQuestion(courseId,moduleId,questionId){
+  if(!confirm('Delete this question?')) return;
+  const db=getDB();
+  const c=db.courses.find(x=>x.id===courseId);
+  const m=c.modules.find(x=>x.id===moduleId);
+  m.questions=m.questions.filter(q=>q.id!==questionId);
+  saveDB(db);
+  renderAdminModules(c);
+  toast('Question deleted.');
+}
+
+// ══════════════════════════════════════════════════════
+//  MATERIAL CRUD
+// ══════════════════════════════════════════════════════
+function openAddMaterialModal(){
+  document.getElementById('edit-mat-id').value='';
+  document.getElementById('mat-type').value='pdf';
+  document.getElementById('mat-title').value='';
+  document.getElementById('mat-url').value='';
+  document.getElementById('mat-note').value='';
+  document.getElementById('modal-mat-title').textContent='Add Material';
+  updateMatForm();
+  openModal('modal-add-material');
+}
+
+function editMaterial(courseId,matId){
+  const db=getDB();
+  const c=db.courses.find(x=>x.id===courseId);
+  const mat=(c.materials||[]).find(m=>m.id===matId);
+  document.getElementById('edit-mat-id').value=matId;
+  document.getElementById('mat-type').value=mat.type;
+  document.getElementById('mat-title').value=mat.title;
+  document.getElementById('mat-url').value=mat.url||'';
+  document.getElementById('mat-note').value=mat.note||'';
+  document.getElementById('modal-mat-title').textContent='Edit Material';
+  updateMatForm();
+  openModal('modal-add-material');
+}
+
+function updateMatForm(){
+  const t=document.getElementById('mat-type').value;
+  const isNote=t==='note';
+  document.getElementById('mat-url-wrap').style.display=isNote?'none':'';
+  document.getElementById('mat-note-wrap').style.display=isNote?'':'none';
+  const labels={pdf:'PDF URL (Google Drive, Dropbox, etc.)',link:'Website URL',video:'Video URL (YouTube, Vimeo, etc.)',note:'(no URL needed)'};
+  document.getElementById('mat-url-label').textContent=labels[t]||'URL';
+}
+
+function saveMaterial(){
+  const title=document.getElementById('mat-title').value.trim();
+  const type=document.getElementById('mat-type').value;
+  const url=document.getElementById('mat-url').value.trim();
+  const note=document.getElementById('mat-note').value.trim();
+  if(!title){toast('Title is required.','error');return;}
+  if(type!=='note'&&!url){toast('URL is required.','error');return;}
+  if(type==='note'&&!note){toast('Note content is required.','error');return;}
+
+  const db=getDB();
+  const c=db.courses.find(x=>x.id===adminCurrentCourseId);
+  if(!c.materials) c.materials=[];
+  const editId=document.getElementById('edit-mat-id').value;
+  const mat={id:editId||'mat'+Date.now(),type,title,url:url||'',note:note||''};
+  if(editId){ const idx=c.materials.findIndex(m=>m.id===editId); c.materials[idx]=mat; }
+  else c.materials.push(mat);
+  saveDB(db);
+  closeModal('modal-add-material');
+  renderAdminMaterials(c);
+  toast('Material saved!','success');
+}
+
+function deleteMaterial(courseId,matId){
+  if(!confirm('Delete this material?')) return;
+  const db=getDB();
+  const c=db.courses.find(x=>x.id===courseId);
+  c.materials=(c.materials||[]).filter(m=>m.id!==matId);
+  saveDB(db);
+  renderAdminMaterials(c);
+  toast('Material deleted.');
+}
+
+// ══════════════════════════════════════════════════════
+//  STUDENT CODES
+// ══════════════════════════════════════════════════════
+function renderStudentCodes(){
+  const db=getDB();
+  const el=document.getElementById('code-grid');
+  if(!db.students.length){ el.innerHTML='<div class="empty-state"><div class="empty-icon">👥</div><div class="empty-text">No student codes yet.</div></div>'; return; }
+  el.innerHTML=db.students.map(s=>`
+    <div class="code-card">
+      <div class="code-val">${s.code}</div>
+      <div class="code-name">👤 ${s.name}</div>
+      <div class="code-actions">
+        <button class="icon-btn danger" onclick="deleteCode('${s.code}')">🗑</button>
+      </div>
+    </div>`).join('');
+}
+
+function generateCode(){
+  const adj=['BRIGHT','SHARP','SWIFT','KEEN','BOLD'];
+  const code=adj[Math.floor(Math.random()*adj.length)]+Math.floor(1000+Math.random()*9000);
+  document.getElementById('code-value').value=code;
+}
+
+function saveStudentCode(){
+  const name=document.getElementById('code-student-name').value.trim();
+  const code=document.getElementById('code-value').value.trim().toUpperCase();
+  if(!name||!code){toast('Name and code are required.','error');return;}
+  const db=getDB();
+  if(db.students.find(s=>s.code===code)){toast('This code already exists.','error');return;}
+  db.students.push({code,name});
+  saveDB(db);
+  closeModal('modal-add-code');
+  renderStudentCodes();
+  renderAdminOverview();
+  document.getElementById('code-student-name').value='';
+  document.getElementById('code-value').value='';
+  toast('Code created!','success');
+}
+
+function deleteCode(code){
+  if(!confirm('Delete this student code?')) return;
+  const db=getDB();
+  db.students=db.students.filter(s=>s.code!==code);
+  saveDB(db);
+  renderStudentCodes();
+  renderAdminOverview();
+  toast('Code deleted.');
+}
+
+// ══════════════════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════════════════
+function toast(msg,type=''){
+  const el=document.getElementById('toast');
+  el.textContent=msg;
+  el.className='toast show '+(type||'');
+  setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+// close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+</script>
+</body>
+</html>
